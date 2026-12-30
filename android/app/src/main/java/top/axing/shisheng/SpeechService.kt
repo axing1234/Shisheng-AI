@@ -67,7 +67,11 @@ fun Context.pack(lang:String)=when(lang){
  "auto"->"tinylid.bin.gz"
  else->catalog().getJSONObject("choices").getJSONArray(lang).getString(1)
 }
-fun Context.has(lang:String)=pack(lang) in assets.list("").orEmpty()||File(filesDir,pack(lang)).isFile
+fun Context.has(lang:String):Boolean{
+ val file=pack(lang)
+ val bundled=assets.list("").orEmpty()
+ return file.removeSuffix(".gz") in bundled || file in bundled || File(filesDir,file).isFile
+}
 fun request(address:String,token:String="",body:String?=null):String{
  val u=URL(address)
  require((u.protocol=="https"||u.protocol=="http"&&u.host in listOf("127.0.0.1","localhost"))&&u.userInfo==null){"请使用 HTTPS 地址或本机接口"}
@@ -149,8 +153,13 @@ class SpeechService:Service(){
  val dest=File(filesDir,file.removeSuffix(".gz"))
  if(!dest.exists()){
  val tmp=File(filesDir,file+".temp")
+ // Android packaging may unpack .gz assets and strip the suffix.
+ if(dest.name in assets.list("").orEmpty()){
+ assets.open(dest.name).use{src->tmp.outputStream().use{src.copyTo(it)}}
+ }else{
  val input=if(File(filesDir,file).exists())File(filesDir,file).inputStream() else assets.open(file)
  GZIPInputStream(input).use{z->tmp.outputStream().use{z.copyTo(it)}}
+ }
  check(tmp.renameTo(dest))
  }
  return dest.path

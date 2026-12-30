@@ -39,6 +39,9 @@ jobs:
           "$tool" sign --ks "$store" --ks-type PKCS12 --ks-pass env:PASS --key-pass env:PASS --out Shisheng-Android-arm64.apk app/build/outputs/apk/release/app-release-unsigned.apk
           "$tool" verify --verbose --print-certs Shisheng-Android-arm64.apk
           unzip -tq Shisheng-Android-arm64.apk
+          for model in zh.tzf en-ru-uk.tzf tinylid.bin silero_vad.onnx; do
+            unzip -p Shisheng-Android-arm64.apk "assets/$model" | cmp - <(gzip -dc "app/src/main/assets/$model.gz")
+          done
           sha256sum Shisheng-Android-arm64.apk
       - uses: actions/upload-artifact@v4
         with:
