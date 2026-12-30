@@ -1,0 +1,6 @@
+* text=auto
+*.wasm binary
+*.ico binary
+*.png binary
+mac/launch text eol=lf
+*.cmd text eol=crlf

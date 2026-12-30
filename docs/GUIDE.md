@@ -44,3 +44,11 @@ Windows 本地文件默认同源目录，在线任务默认「文档/拾声」�
 - 本机 Ollama 需先启动服务并填入已安装的模型名称，可留空密钥。程序不附带大语言模型。
 
 云端接口可能计费，只有开始改写时才发送文字和指令。不要把密钥写入地址或源码。请核对专名、数字和事实。Mac 实验版处理长文时建议分段输入。
+
+## 构建和发行
+
+- Windows 完整版包含运行组件。在线小包需解压到可写目录，运行「安装.cmd」，下载 Node、FFmpeg、yt-dlp 和四个模型文件。如果本机策略禁止运行 PowerShell 脚本，请使用完整包。
+- 从源码构建 Windows 版时，在 Windows PowerShell 里运行 .\build.ps1，然后运行 .\install.ps1 准备依赖。也可从同版完整包复制 bin 中的 exe 和 gz 文件。用 python package.py win 打包完整便携版，python package.py lite 打包在线版。
+- 在源码根目录用 python3 package.py mac 生成 macOS 启动包。需要 macOS 13.5 或更高版本。引导脚本使用系统 curl、tar 和 shasum，按 CPU 架构下载 Node.js 24.18.0、FFmpeg 及 yt-dlp，并校验文件。TinyASR 依赖按 bin/catalog.json 锁定版本。运行服务仅绑定 127.0.0.1，使用随机地址和来源检查。未做 Apple 开发者签名或公证。
+- 执行 node test.cjs 运行模型目录和更新规则测试。后续正式版使用 v主版本.次版本.修订号 标签发布，资产名称包含 Windows 或 macOS，版本常量位于 bin/service.cjs，发布前同步更新界面和打包脚本的版本号。
+- Mac 依赖来源为 [Node.js](https://nodejs.org/dist/v24.18.0/)、[FFmpeg 安装包](https://github.com/kribblo/node-ffmpeg-installer)、[yt-dlp](https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12)。仅在使用对应平台时下载。

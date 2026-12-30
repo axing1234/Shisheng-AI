@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>拾声 AI · 字幕工作台</title>
+<style>
+*{box-sizing:border-box}body{max-width:1120px;margin:auto;padding:28px;background:#f4f5fb;color:#252545;font:15px/1.65 -apple-system,BlinkMacSystemFont,sans-serif}header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin:0 0 24px}h1{margin:0 auto 0 0;font-size:25px}b,a{color:#5746d9}section,article{padding:24px;background:white;border-radius:18px;margin:14px 0}button,select,input,textarea{font:inherit;color:inherit;padding:10px 14px;border:1px solid #e5e4f4;border-radius:10px;background:#f8f9fd;max-width:100%}button{background:#edeaff;cursor:pointer;border:0;color:#5744c9;font-weight:600}button:hover{filter:brightness(.95)}.active,.primary{background:#624ee6;color:white}input[type=checkbox]{accent-color:#624ee6}textarea{width:100%;resize:vertical}h2,h3{margin-top:0}p,small{color:#6b718d}.wide{flex:1}.line{display:grid;grid-template-columns:135px 135px 1fr;gap:8px;margin:8px 0}#log{color:#5648bd;overflow-wrap:anywhere}a{margin-right:15px}.hero{background:#edeaff;padding:21px 25px;border-radius:15px}label{cursor:pointer}#entries{max-height:52vh;overflow:auto}input:focus,textarea:focus{outline:2px solid #b3aaff}
+</style>
+<header><h1><b>▥</b> 拾声 AI</h1><button data-tab="home">视频识别</button><button data-tab="review">字幕校对</button><button data-tab="edit">✦ AI 二改</button><button data-tab="prefs">设置</button></header>
+<main id="home"><div class="hero"><strong>把声音变成可编辑的字幕</strong>　·　TinyASR 本地语音识别</div>
+<section><h2>添加视频</h2><div class="row"><input class="wide" id="url" placeholder="粘贴公开视频链接 https://…"><button id="online">识别链接</button></div>
+<p>或选择本机音视频，可多选</p><button class="primary" id="pick">选择本地文件并开始</button>
+</section><section><div class="row"><select id="mode"><option>识别字幕</option><option>仅提取音频</option></select><select id="audio"><option value="none">不保存音频</option><option>MP3</option><option>WAV</option></select><button id="folder">更改目录</button><small id="out"></small></div></section></main>
+<main id="review" hidden><section><div class="row"><h2 class="wide">字幕校对</h2><select id="docs"></select><button id="send">✦ AI 二改</button></div><p>开始时间　　　　 结束时间　　　　字幕内容</p><div id="entries"></div><br><div class="row"><select id="format"><option>SRT</option><option>VTT</option><option>TXT</option></select><button id="export" class="primary">导出字幕</button></div></section></main>
+<main id="edit" hidden><section><h2>AI 二改</h2>
+<div class="row"><select id="provider"><option>DeepSeek</option><option>OpenAI 兼容</option><option>Ollama 本地</option></select><input id="base" class="wide" value="https://api.deepseek.com"><input id="model" value="deepseek-flash"><input id="key" type="password" placeholder="API Key" autocomplete="off"></div>
+<p>点击改写将原稿和要求发送至所选接口，云端可能收费。</p>
+<div class="row"><input type="file" id="import" accept=".txt,.srt,.vtt"><input class="wide" id="prompt" value="自然润色，保留原意"><label><input type="checkbox" id="timed">保留时间轴</label></div><br>
+<div class="row"><textarea class="wide" id="original" rows="12" placeholder="粘贴文稿，或导入 TXT / SRT / VTT"></textarea><textarea class="wide" id="result" rows="12" placeholder="改写结果"></textarea></div><br>
+<button id="go" class="primary">开始改写</button> <button id="save">另存结果</button></section></main>
+<main id="prefs" hidden><section><h2>语言与模型</h2><div class="row"><select id="lang"></select><button id="install">下载模型</button></div>
+<p>自动判断普通话或英语，其他语言请下载对应模型后选定。</p>
+<label><input type="checkbox" id="clean">处理后清理在线媒体</label>
+<p>自动导出初稿　<label><input type="checkbox" id="srt">SRT</label>　<label><input type="checkbox" id="vtt">VTT</label>　<label><input type="checkbox" id="txt">TXT</label></p>
+<label><input type="checkbox" id="updates">联网时检查更新</label>　<button class="primary" id="apply">保存设置</button></section>
+<section><h3>关于作者 · 阿幸</h3><a target="_blank" rel="noreferrer" href="https://github.com/axing1234/Shisheng-AI">GitHub ↗</a><a target="_blank" rel="noreferrer" href="https://a-xing.top">开发者网站 ↗</a> 拾声 AI 1.0.0　<button id="update">检查更新</button></section></main>
+<article class="row"><span id="log" class="wide">就绪</span><button id="stop" hidden>取消处理</button><button id="open">打开目录</button><button id="quit">退出</button></article>
+<script>
+const $=id=>document.getElementById(id),say=t=>$('log').textContent=t
+const action=(id,fn)=>$(id).onclick=async()=>{try{await fn()}catch(e){say(e.message)}}
+async function call(cmd,data={}){
+ const r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cmd,...data})}),j=await r.json()
+ if(j.error)throw Error(j.error);return j.value
+}
+function tab(id){document.querySelectorAll('main').forEach(m=>m.hidden=m.id!==id);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id))}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));tab('home')
+let conf,jobs=[],current,doing=false,stamps=[],resultType='txt',lastTag=''
+async function init(){
+ conf=await call('init');$('out').textContent=conf.out
+ $('lang').replaceChildren(...Object.entries(conf.langs).map(([k,v])=>new Option(v+(conf.installed.includes(k)?' · 已安装':''),k)))
+ $('lang').value=conf.prefs.lang
+ for(let k of ['updates','clean'])$(k).checked=conf.prefs[k]
+ for(let k of ['srt','vtt','txt'])$(k).checked=conf.prefs.auto.includes(k)
+}
+async function update(manual){
+ try{let tag=await call('check');if(tag&&(manual||lastTag!==tag)){lastTag=tag;if(confirm('发现 '+tag+'，前往 GitHub 下载？'))window.open('https://github.com/axing1234/Shisheng-AI/releases/tag/'+tag,'_blank','noopener')}else if(manual)say('未发现新版本')}catch{if(manual)say('更新检查失败，请检查网络')}
+}
+init().then(()=>{if(conf.prefs.updates)update(false)}).catch(e=>say(e.message))
+action('update',()=>update(true));addEventListener('online',()=>{if(conf?.prefs.updates)update(false)})
+setInterval(()=>call('progress').catch(()=>{}),60000)
+setInterval(()=>{if(conf?.prefs.updates)update(false)},21600000)
+action('apply',async()=>{say(await call('prefs',{lang:$('lang').value,clean:$('clean').checked,updates:$('updates').checked,auto:['srt','vtt','txt'].filter(k=>$(k).checked)}));await init()})
+action('install',async()=>{let lang=$('lang').value;if(conf.installed.includes(lang))return say('本地可用');say('正在下载和校验…');say(await call('install',{lang}));await init();$('lang').value=lang})
+action('folder',async()=>{$('out').textContent=await call('folder')});action('open',()=>call('open'));action('quit',async()=>{if(!doing&&confirm('退出前请先导出修改内容。确定退出？'))say(await call('quit'))})
+action('stop',()=>call('cancel'))
+async function start(local){
+ if(doing)return;doing=true;$('stop').hidden=false
+ let timer=setInterval(async()=>say(await call('progress')),800)
+ try{
+ const list=await call('run',{local,url:$('url').value.trim(),audio:$('audio').value.toLowerCase(),only:$('mode').selectedIndex===1})
+ for(let doc of list){jobs.push(doc);$('docs').add(new Option(doc.title+' · '+doc.lang,jobs.length-1))}
+ if(list.length){$('docs').selectedIndex=jobs.length-list.length;show();tab('review')}say('处理完成')
+ }finally{clearInterval(timer);doing=false;$('stop').hidden=true}
+}
+action('pick',()=>start(true));action('online',()=>start(false))
+const time=n=>String(Math.floor(n/3600000)).padStart(2,'0')+new Date(n).toISOString().slice(13,23)
+function show(){
+ current=jobs[$('docs').selectedIndex];$('entries').replaceChildren()
+ for(const c of current.lines){
+ const row=document.createElement('div');row.className='line'
+ for(const k of ['a','b','s']){const input=document.createElement('input');input.value=typeof c[k]==='number'?time(c[k]):c[k];c[k]=input.value;input.oninput=()=>c[k]=input.value;row.append(input)}
+ $('entries').append(row)
+ }
+}
+$('docs').onchange=show
+function validate(){
+ if(!current)throw Error('请先识别视频')
+ let end=''
+ for(const c of current.lines){
+ if(![c.a,c.b].every(t=>/^\d\d:[0-5]\d:[0-5]\d\.\d{3}$/.test(t))||c.a<end||c.b<=c.a||!c.s.trim())throw Error('请检查起止时间、重叠或空白行')
+ end=c.b
+ }
+}
+function serialize(text,ts,f){if(f==='txt')return text.join('\n');return (f==='vtt'?'WEBVTT\n\n':'')+text.map((s,i)=>(f==='srt'?(i+1)+'\n'+ts[i].replaceAll('.',','):ts[i].replaceAll(',','.'))+'\n'+s+'\n').join('\n')}
+const timing=()=>current.lines.map(c=>c.a+' --> '+c.b)
+action('export',async()=>{validate();let ext=$('format').value.toLowerCase();say(await call('save',{name:current.title,ext,text:serialize(current.lines.map(c=>c.s),timing(),ext)}))})
+action('send',()=>{validate();stamps=timing();$('timed').checked=true;$('original').value=current.lines.map(c=>c.s).join('\n');tab('edit')})
+$('import').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ let text=(await file.text()).replaceAll('\r','').trim(),lines=[];stamps=[]
+ if(/\.(vtt|srt)$/i.test(file.name))for(const block of text.split(/\n\s*\n/)){const a=block.split('\n'),i=a.findIndex(x=>x.includes(' --> '));if(i>=0){stamps.push(a[i]);lines.push(a.slice(i+1).join(' '))}}
+ $('timed').checked=!!lines.length;$('original').value=lines.length?lines.join('\n'):text
+}
+$('provider').onchange=()=>{let i=$('provider').selectedIndex;$('base').value=['https://api.deepseek.com','https://api.openai.com/v1','http://localhost:11434/v1'][i];$('model').value=['deepseek-flash','gpt-4o-mini','qwen3:8b'][i];$('key').value=''}
+$('base').oninput=()=>$('key').value=''
+action('go',async()=>{
+ let text=$('original').value.trim(),prompt=$('prompt').value,aligned=$('timed').checked
+ if(!text)throw Error('请输入文稿')
+ if(aligned){
+ const rows=text.split('\n');if(rows.length!==stamps.length)throw Error('请导入字幕或取消保留时间轴')
+ text=rows.map((v,i)=>'['+(i+1)+'] '+v).join('\n');prompt+='。逐行改写并保留每行开头的 [序号]，不要增删行。'
+ }
+ say('正在改写…')
+ let answer=await call('ai',{base:$('base').value,key:$('key').value,model:$('model').value,prompt,text})
+ if(aligned){let rows=answer.split('\n');if(rows.length!==stamps.length||rows.some((v,i)=>!v.startsWith('['+(i+1)+']')))throw Error('模型返回条数或序号错误');answer=serialize(rows.map(v=>v.replace(/^\[\d+\]\s*/,'')),stamps,'srt')}
+ resultType=aligned?'srt':'txt';$('result').value=answer;say('改写完成')
+})
+action('save',async()=>{if($('result').value)say(await call('save',{name:'拾声-二改',ext:resultType,text:$('result').value}))})
+</script></html>

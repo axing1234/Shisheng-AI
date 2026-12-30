@@ -1,0 +1,41 @@
+#!/bin/bash
+set -eu
+umask 077
+root="$HOME/Library/Application Support/ShishengAI"
+src="$(cd "$(dirname "$0")/../Resources" && pwd)"
+mkdir -p "$root"
+exec >>"$root/install.log" 2>&1
+trap "osascript -e 'display alert \"拾声启动失败\" message \"请检查网络和安装日志 ~/Library/Application Support/ShishengAI/install.log\"'" ERR
+arch="$(uname -m)"
+if [ "$arch" = arm64 ]; then
+ nodehash=e1a97e14c99c803e96c7339403282ea05a499c32f8d83defe9ef5ec66f979ed1
+ ffurl=https://registry.npmjs.org/@ffmpeg-installer/darwin-arm64/-/darwin-arm64-4.1.5.tgz
+ ffhash='hYqTiP63mXz7wSQfuqfFwfLOfwwFChUedeCVKkBtl/cliaTM7/ePI9bVzfZ2c+dWu3TqCwLDRWNSJ5pqZl8otA=='
+else
+ arch=x64
+ nodehash=dfd0dbd3e721503434df7b7205e719f61b3a3a31b2bcf9729b8b91fea240f080
+ ffurl=https://registry.npmjs.org/@ffmpeg-installer/darwin-x64/-/darwin-x64-4.1.0.tgz
+ ffhash='Z4EyG3cIFjdhlY8wI9aLUXuH8nVt7E9SlMVZtWvSPnm2sm37/yC2CwjUzyCQbJbySnef1tQwGG2Sx+uWhd9IAw=='
+fi
+dir="$root/1.0.0-$arch"
+mkdir -p "$dir"
+cd "$dir"
+cp "$src"/bin/* .
+download(){ /usr/bin/curl -q -fLSs --proto '=https' --retry 3 --connect-timeout 25 "$1" -o "$2"; }
+if [ ! -f .complete ]; then
+ osascript -e 'display dialog "首次运行需要下载并校验 Node.js、FFmpeg、yt-dlp 和语音模型。完成后自动打开本地工作台，请勿重复启动。" buttons {"取消","继续"} default button "继续" cancel button "取消"' || exit 0
+ download "https://nodejs.org/dist/v24.18.0/node-v24.18.0-darwin-$arch.tar.gz" node.tgz
+ echo "$nodehash  node.tgz" | shasum -a 256 -c -
+ tar -xOf node.tgz "node-v24.18.0-darwin-$arch/bin/node" > node
+ download "$ffurl" ff.tgz
+ test "$(openssl dgst -sha512 -binary ff.tgz | openssl base64 -A)" = "$ffhash"
+ tar -xOf ff.tgz package/ffmpeg > ffmpeg
+ download https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp_macos yt-dlp
+ echo "1f5896e8d8f6a29c97ce1b9831923284cbe852d086a52b9d7286065e5bbed619  yt-dlp" | shasum -a 256 -c -
+ chmod 755 node ffmpeg yt-dlp
+ ./node bootstrap.cjs
+ ./ffmpeg -version
+ ./yt-dlp --version
+ touch .complete
+fi
+./node server.cjs
