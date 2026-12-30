@@ -1,0 +1,175 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="拾声 AI   ·   字幕工作台" Width="1036" Height="752" MinWidth="790" MinHeight="570" WindowStartupLocation="CenterScreen" Background="#F4F5FB" FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="#202342" UseLayoutRounding="True" AllowDrop="True">
+<Window.Resources>
+ <Style TargetType="Button">
+  <Setter Property="Cursor" Value="Hand"/><Setter Property="Background" Value="#EEEDFF"/><Setter Property="Foreground" Value="#5645CE"/><Setter Property="Padding" Value="16,9"/>
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+   <Border x:Name="b" CornerRadius="10" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+   <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value=".76"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Opacity" Value=".58"/></Trigger></ControlTemplate.Triggers>
+  </ControlTemplate></Setter.Value></Setter>
+ </Style>
+ <Style x:Key="choice" TargetType="ToggleButton">
+  <Setter Property="Margin" Value="0,0,6,0"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#565C78"/><Setter Property="Height" Value="38"/>
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton">
+   <Border Name="Box" BorderThickness="1" CornerRadius="9" Background="#F8F9FC" BorderBrush="#E6E8F0"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+   <ControlTemplate.Triggers>
+   <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#AFA3FF"/></Trigger>
+   <Trigger Property="IsChecked" Value="True"><Setter TargetName="Box" Property="Background" Value="#EEECFF"/><Setter TargetName="Box" Property="BorderBrush" Value="#8373F5"/><Setter Property="Foreground" Value="#503CD4"/><Setter Property="FontWeight" Value="Bold"/></Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate></Setter.Value></Setter>
+ </Style>
+ <Style TargetType="RadioButton" BasedOn="{StaticResource choice}"/>
+ <Style TargetType="CheckBox" BasedOn="{StaticResource choice}"/>
+ <Style x:Key="panel" TargetType="Border"><Setter Property="Background" Value="White"/><Setter Property="CornerRadius" Value="18"/><Setter Property="BorderBrush" Value="#E7E8F3"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="24"/></Style>
+ <Style x:Key="sub" TargetType="TextBlock"><Setter Property="Foreground" Value="#727995"/><Setter Property="FontSize" Value="13"/></Style>
+ <Style x:Key="label" TargetType="TextBlock"><Setter Property="Margin" Value="0,26,0,13"/><Setter Property="FontWeight" Value="Medium"/></Style>
+
+ <Style TargetType="TextBox"><Setter Property="Foreground" Value="#242645"/><Setter Property="Background" Value="#F8F9FE"/><Setter Property="BorderBrush" Value="#E2E4F0"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="10,8"/>
+ <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox"><Border Name="bb" CornerRadius="9" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"><ScrollViewer x:Name="PART_ContentHost"/></Border><ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="bb" Property="BorderBrush" Value="#8875F2"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+ <Style TargetType="ComboBox">
+ <Setter Property="Height" Value="38"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox"><Grid>
+ <ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"><ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="#F6F6FF" BorderBrush="#DFE1F2" BorderThickness="1" CornerRadius="9"><Path HorizontalAlignment="Right" Margin="0,0,13,0" VerticalAlignment="Center" Stroke="#6353D7" StrokeThickness="1.6" Data="M0,0 L5,5 L10,0"/></Border></ControlTemplate></ToggleButton.Template></ToggleButton>
+ <ContentPresenter Margin="12,0,32,0" VerticalAlignment="Center" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}"/>
+ <Popup Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False"><Border Background="White" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="246" BorderBrush="#DEDFF1" BorderThickness="1" Padding="6" CornerRadius="9"><ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer></Border></Popup>
+ </Grid></ControlTemplate></Setter.Value></Setter></Style>
+ <Style TargetType="ComboBoxItem"><Setter Property="Padding" Value="10,8"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem"><Border Name="ci" CornerRadius="6" Padding="10,8" Background="White"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="ci" Property="Background" Value="#EEECFF"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+ <Style x:Key="primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="#624EE6"/><Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="Height" Value="45"/></Style>
+</Window.Resources>
+<Viewbox Stretch="Uniform"><Grid Width="1016" Height="708" Background="#F4F5FB">
+<Grid.RowDefinitions><RowDefinition Height="91"/><RowDefinition/></Grid.RowDefinitions>
+<Grid Margin="30,0">
+<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+ <Border Background="#6250E8" Width="51" Height="51" CornerRadius="16"><Path Data="M10,25 L10,28 M18,17 L18,35 M26,10 L26,41 M34,19 L34,32 M42,23 L42,27" Stroke="White" StrokeThickness="4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/></Border>
+ <StackPanel Margin="15,0,0,0"><TextBlock FontSize="25" FontWeight="Bold" Text="拾声"/><TextBlock Style="{StaticResource sub}" Text="TinyASR  ·  本地语音识别"/></StackPanel>
+ </StackPanel>
+ 
+<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Height="44">
+<Button Name="navHome" Content="视频识别" Width="120"/><Button Name="navReview" Content="字幕校对" Width="120"/><Button Name="ai" Content="✦  AI 二改" Width="120"/><Button Name="navPrefs" Content="设置" Width="96"/>
+</StackPanel></Grid>
+<Grid Grid.Row="1" Name="homePage" Margin="30,0,30,26">
+<Grid.RowDefinitions><RowDefinition Height="112"/><RowDefinition Height="376"/><RowDefinition/></Grid.RowDefinitions>
+<Border Background="#E9E7FF" CornerRadius="17" Margin="0,0,0,16"><Grid Margin="25,0">
+<StackPanel VerticalAlignment="Center"><TextBlock Text="把声音变成可编辑的字幕" FontSize="21" FontWeight="Bold" Foreground="#40357F"/><TextBlock Text="识别完成后，校对时间轴、改写文稿或选择格式导出。" Margin="0,7,0,0" Foreground="#686297"/></StackPanel>
+<StackPanel Name="wave" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+</Grid></Border>
+<Grid Name="options" Grid.Row="1" Margin="0">
+<Grid.ColumnDefinitions><ColumnDefinition Width="546"/><ColumnDefinition Width="18"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+<Border Style="{StaticResource panel}">
+<Grid>
+<Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition Height="*"/><RowDefinition Height="55"/></Grid.RowDefinitions>
+<UniformGrid Columns="2" Margin="0,0,-6,0"><RadioButton Name="online" IsChecked="True" Content="视频链接"/><RadioButton Name="local" Content="本地文件"/></UniformGrid>
+<Grid Grid.Row="1" Margin="0,20,0,14">
+<StackPanel Name="urlPanel">
+ <DockPanel Margin="0,0,0,11"><Button DockPanel.Dock="Right" Name="paste" Content="粘贴链接" Padding="12,6" FontSize="13"/><TextBlock FontSize="17" FontWeight="Bold" Text="输入视频链接" VerticalAlignment="Center"/></DockPanel>
+ <Border Background="#F8F9FD" BorderBrush="#DFE2F1" BorderThickness="1" CornerRadius="12" Padding="14,13" Height="106">
+ <Grid><TextBox Name="link" Background="Transparent" BorderThickness="0" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Foreground="#252A50" CaretBrush="#604CE9" MaxLength="8192" FontSize="15"/>
+ <TextBlock Name="hint" IsHitTestVisible="False" Text="https://…" Margin="3,1" Foreground="#969BB2" FontSize="16"/></Grid></Border>
+ <TextBlock Style="{StaticResource sub}" Text="支持部分公开视频页面和媒体直链，每次输入一个链接。" Margin="0,12,0,0"/>
+</StackPanel>
+<Grid Name="filePanel" Visibility="Collapsed">
+<Rectangle RadiusX="14" RadiusY="14" Stroke="#BDB7EF" Fill="#F8F7FF" StrokeDashArray="5,4"/>
+<StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+<Path Stroke="#6651E8" StrokeThickness="2.5" StrokeLineJoin="Round" HorizontalAlignment="Center" Data="M 2,22 V 31 H 36 V 22 M 19,24 V 2 M 9,12 L 19,2 L 29,12"/>
+<TextBlock Name="fileName" FontWeight="Bold" FontSize="16" Text="拖入视频或音频文件" Margin="0,12,0,13" TextAlignment="Center" MaxWidth="408" TextTrimming="CharacterEllipsis"/>
+<Button Name="choose" Content="选择文件  ·  支持多选" HorizontalAlignment="Center"/>
+</StackPanel></Grid>
+</Grid>
+<Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="#ECEEF5" Padding="0,12,0,0">
+<DockPanel><Button Name="browse" DockPanel.Dock="Right" Content="更改" Padding="12,6" Background="Transparent"/><Button Name="reset" DockPanel.Dock="Right" Content="默认" Padding="10,6" Background="Transparent" Foreground="#6D7290"/>
+<StackPanel><TextBlock Style="{StaticResource sub}" Text="保存到"/><TextBlock Name="folder" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/></StackPanel></DockPanel>
+</Border>
+</Grid></Border>
+
+<Border Grid.Column="2" Style="{StaticResource panel}"><StackPanel>
+<DockPanel><Button DockPanel.Dock="Right" Name="toSettings" Content="调整默认设置" Padding="10,6" FontSize="13"/><TextBlock FontSize="18" FontWeight="Bold" Text="本次任务" VerticalAlignment="Center"/></DockPanel>
+<TextBlock Text="处理方式" Style="{StaticResource label}"/>
+<UniformGrid Columns="2" Margin="0,0,-6,0"><RadioButton Name="asr" IsChecked="True" Content="识别字幕"/><RadioButton Name="audioOnly" Content="仅提取音频"/></UniformGrid>
+<TextBlock Text="同时保存音频" Name="audioLabel" Style="{StaticResource label}"/>
+<UniformGrid Columns="3" Margin="0,0,-6,0"><RadioButton Name="none" Content="不保存" IsChecked="True"/><RadioButton Name="mp3" Content="MP3"/><RadioButton Name="wav" Content="WAV"/></UniformGrid>
+<Border Background="#F7F8FC" CornerRadius="11" Margin="0,22,0,0" Padding="14,12"><StackPanel><TextBlock Name="summary" FontWeight="Medium" Text="自动识别  ·  保留时间轴"/><TextBlock Name="saveHint" Margin="0,6,0,0" Style="{StaticResource sub}"/></StackPanel></Border>
+</StackPanel></Border></Grid>
+<Border Grid.Row="2" Margin="0,14,0,0" Style="{StaticResource panel}" Padding="23,16">
+<Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="115"/><ColumnDefinition Width="166"/></Grid.ColumnDefinitions>
+<StackPanel VerticalAlignment="Center" Margin="0,0,20,0"><TextBlock Name="status" Text="等待输入链接" TextTrimming="CharacterEllipsis" FontWeight="Bold" FontSize="15"/>
+<ProgressBar Name="progress" Margin="0,10,0,0" Height="5" BorderThickness="0" Background="#EFEEFA" Foreground="#6751ED"/>
+<Button Name="details" HorizontalAlignment="Left" Content="查看处理记录" Padding="0,4,0,0" Background="Transparent" Visibility="Collapsed" FontSize="12"/></StackPanel>
+<Button Grid.Column="1" Name="open" Content="打开目录" Background="Transparent" Height="48"/>
+<Button Grid.Column="2" Name="start" Content="开始识别   →" Height="50" FontSize="16" FontWeight="Bold" Background="#624EE6" Foreground="White"/>
+</Grid></Border>
+</Grid><Grid Name="prefsPage" Visibility="Collapsed" Grid.Row="1" Margin="30,0,30,26">
+<Grid.RowDefinitions><RowDefinition Height="58"/><RowDefinition Height="*"/><RowDefinition Height="76"/></Grid.RowDefinitions>
+<TextBlock FontSize="23" FontWeight="Bold" VerticalAlignment="Center" Text="设置"/>
+<Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<Border Style="{StaticResource panel}"><StackPanel>
+<TextBlock Text="语言与识别" FontSize="18" FontWeight="Bold"/>
+<TextBlock Text="默认识别语言" Style="{StaticResource label}"/>
+<ComboBox Name="languageBox"/>
+<DockPanel Margin="0,10,0,0"><Button Name="install" Content="下载模型" DockPanel.Dock="Right"/><TextBlock Name="modelState" VerticalAlignment="Center" Style="{StaticResource sub}"/></DockPanel>
+<TextBlock Text="自动判断普通话和英语。其他语言按需下载后，选择语言并保存设置。" Style="{StaticResource sub}" TextWrapping="Wrap" LineHeight="22" Margin="0,9,0,0"/>
+<Border Height="1" Background="#EBEBF6" Margin="0,24"/>
+<TextBlock Text="在线媒体" FontSize="18" FontWeight="Bold"/>
+<CheckBox Name="clean" Content="✓   处理后自动删除下载的媒体" Margin="0,16,0,10" IsChecked="True"/>
+<TextBlock Name="keepHint" Style="{StaticResource sub}" TextWrapping="Wrap" LineHeight="22"/>
+</StackPanel></Border>
+<Border Grid.Column="2" Style="{StaticResource panel}"><StackPanel>
+<TextBlock Text="字幕导出" FontSize="18" FontWeight="Bold"/>
+<TextBlock Text="识别完成后" Margin="0,13,0,7"/>
+<UniformGrid Columns="2" Margin="0,0,-6,0"><RadioButton Name="manual" Content="先校对，再导出" IsChecked="True"/><RadioButton Name="autosave" Content="自动导出字幕"/></UniformGrid>
+<TextBlock Text="自动导出格式   ·   可多选" Margin="0,13,0,7"/>
+<UniformGrid Name="autoFormats" Columns="3" Margin="0,0,-6,0"><CheckBox Name="srt" Content="SRT" IsChecked="True"/><CheckBox Name="vtt" Content="VTT"/><CheckBox Name="txt" Content="TXT"/></UniformGrid>
+<Border Height="1" Background="#EBEBF6" Margin="0,15,0,10"/>
+<DockPanel><Button Name="check" DockPanel.Dock="Right" Content="检查更新" Padding="12,6"/><TextBlock FontWeight="Bold" FontSize="17" Text="关于作者   ·   阿幸" VerticalAlignment="Center"/></DockPanel>
+<TextBlock Text="拾声 AI   v1.0.0" Margin="0,6" Style="{StaticResource sub}"/>
+<Button Name="github" Content="GitHub   ↗   github.com/axing1234/Shisheng-AI" Margin="0,3" Padding="8,7"/>
+<Button Name="site" Content="开发者网站   ↗   a-xing.top" Margin="0,3" Padding="8,7"/>
+<CheckBox Name="updates" Content="联网时自动检查更新" Margin="0,7,0,0"/>
+</StackPanel></Border></Grid>
+<DockPanel Grid.Row="2" VerticalAlignment="Bottom"><Button Name="apply" Style="{StaticResource primary}" DockPanel.Dock="Right" Content="保存设置" Width="150"/><TextBlock Name="prefNote" Text="设置会保存在本机，适用于后续任务。" VerticalAlignment="Center" Style="{StaticResource sub}"/></DockPanel>
+</Grid>
+<Grid Name="reviewPage" Visibility="Collapsed" Grid.Row="1" Margin="30,0,30,23">
+<Grid.RowDefinitions><RowDefinition Height="58"/><RowDefinition Height="*"/><RowDefinition Height="80"/></Grid.RowDefinitions>
+<DockPanel><Button Name="sendAI" Content="✦   AI 二改" DockPanel.Dock="Right" VerticalAlignment="Center"/><ComboBox Name="selectDoc" Width="307" Margin="14,0" DockPanel.Dock="Right" VerticalAlignment="Center"/><TextBlock FontSize="22" FontWeight="Bold" VerticalAlignment="Center" Text="字幕校对"/><TextBlock Name="stats" Margin="15,0" VerticalAlignment="Center" Style="{StaticResource sub}"/></DockPanel>
+<Border Grid.Row="1" Style="{StaticResource panel}" Padding="16">
+<Grid>
+<Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition/></Grid.RowDefinitions>
+<Grid Margin="10,0"><Grid.ColumnDefinitions><ColumnDefinition Width="54"/><ColumnDefinition Width="148"/><ColumnDefinition Width="148"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<TextBlock Text="序号" Style="{StaticResource sub}"/><TextBlock Grid.Column="1" Text="开始时间" Style="{StaticResource sub}"/><TextBlock Grid.Column="2" Text="结束时间" Style="{StaticResource sub}"/><TextBlock Grid.Column="3" Text="字幕内容   ·   点击即可编辑" Style="{StaticResource sub}"/></Grid>
+<ListBox Name="rows" Grid.Row="1" BorderThickness="0" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingStackPanel.VirtualizationMode="Recycling">
+<ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter/></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
+<ListBox.ItemTemplate><DataTemplate>
+<Grid Margin="10,4"><Grid.ColumnDefinitions><ColumnDefinition Width="54"/><ColumnDefinition Width="148"/><ColumnDefinition Width="148"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<TextBlock Text="{Binding N}" VerticalAlignment="Center" Foreground="#7876AB"/>
+<TextBox Grid.Column="1" Text="{Binding Start,UpdateSourceTrigger=PropertyChanged}" Margin="0,0,9,0" FontFamily="Consolas" FontSize="15"/>
+<TextBox Grid.Column="2" Text="{Binding End,UpdateSourceTrigger=PropertyChanged}" Margin="0,0,9,0" FontFamily="Consolas" FontSize="15"/>
+<TextBox Grid.Column="3" Text="{Binding Text,UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" MinHeight="40" Background="#FCFCFE"/></Grid>
+</DataTemplate></ListBox.ItemTemplate></ListBox>
+<StackPanel Grid.Row="1" Name="empty" VerticalAlignment="Center"><TextBlock TextAlignment="Center" Text="还没有识别结果" FontWeight="Bold" FontSize="20"/><Button Name="backHome" Content="去识别视频" HorizontalAlignment="Center" Margin="0,18"/></StackPanel>
+</Grid></Border>
+<DockPanel Grid.Row="2" VerticalAlignment="Center">
+<Button DockPanel.Dock="Right" Name="export" Content="导出字幕" Style="{StaticResource primary}" Width="124"/>
+<Button DockPanel.Dock="Right" Name="reviewOpen" Content="打开目录" Background="Transparent"/>
+<UniformGrid DockPanel.Dock="Right" Columns="3" Width="245"><CheckBox Name="xsrt" Content="SRT" IsChecked="True"/><CheckBox Name="xvtt" Content="VTT"/><CheckBox Name="xtxt" Content="TXT"/></UniformGrid>
+<TextBlock Name="msg" VerticalAlignment="Center" TextWrapping="Wrap" Text="可修改起止时间与文字，再选择导出格式。" Foreground="#555D7E" MaxHeight="64"/></DockPanel></Grid>
+<Grid Grid.Row="1" Name="editPage" Margin="30,0,30,20" Visibility="Collapsed">
+<Grid.RowDefinitions><RowDefinition Height="56"/><RowDefinition Height="121"/><RowDefinition Height="68"/><RowDefinition/><RowDefinition Height="64"/></Grid.RowDefinitions>
+<DockPanel><Button DockPanel.Dock="Right" Name="import" Content="导入文稿" VerticalAlignment="Center"/><Button Name="fresh" Margin="0,0,10,0" DockPanel.Dock="Right" VerticalAlignment="Center" Content="新建文稿"/><ComboBox Name="docs" Width="275" DockPanel.Dock="Right" Margin="12,0" VerticalAlignment="Center" ToolTip="选择本次提取的字幕或文稿"/><TextBlock Text="AI 二改" FontSize="23" FontWeight="Bold" VerticalAlignment="Center" Foreground="#5244C7"/></DockPanel>
+<Border Grid.Row="1" Background="White" CornerRadius="15" Padding="16,11">
+<Grid Name="config"><Grid.ColumnDefinitions><ColumnDefinition Width="176"/><ColumnDefinition Width="305"/><ColumnDefinition Width="185"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<StackPanel Margin="0,0,10,0"><TextBlock Text="服务" Margin="0,0,0,5"/><ComboBox Name="provider"><ComboBoxItem>DeepSeek</ComboBoxItem><ComboBoxItem>OpenAI 兼容</ComboBoxItem><ComboBoxItem>Ollama 本地</ComboBoxItem></ComboBox></StackPanel>
+<StackPanel Grid.Column="1" Margin="0,0,10,0"><TextBlock Text="接口地址" Margin="0,0,0,5"/><TextBox Name="endpoint" ToolTip="填写基础地址或完整的 /chat/completions 地址"/></StackPanel>
+<StackPanel Grid.Column="2" Margin="0,0,10,0"><TextBlock Text="模型名称" Margin="0,0,0,5"/><TextBox Name="model"/></StackPanel>
+<StackPanel Grid.Column="3"><TextBlock Text="API Key" Margin="0,0,0,5"/><Border Background="#F8F9FE" CornerRadius="9" BorderBrush="#DFE1F2" BorderThickness="1" Height="38"><PasswordBox Name="secret" Background="Transparent" BorderThickness="0" Padding="9,7" VerticalAlignment="Center"/></Border></StackPanel>
+<TextBlock Grid.ColumnSpan="4" VerticalAlignment="Bottom" Foreground="#6D728D" FontSize="12" Text="开始改写时将原稿和要求发送至所选接口。云端服务可能计费，密钥仅在本次运行中使用。"/>
+</Grid></Border>
+<Grid Name="modes" Grid.Row="2" VerticalAlignment="Center"><Grid.ColumnDefinitions><ColumnDefinition Width="176"/><ColumnDefinition/><ColumnDefinition Width="166"/></Grid.ColumnDefinitions>
+<ComboBox Name="style" Margin="0,0,10,0" SelectedIndex="0"><ComboBoxItem>自然润色</ComboBoxItem><ComboBoxItem>短视频口播</ComboBoxItem><ComboBoxItem>纠错去口癖</ComboBoxItem><ComboBoxItem>精简总结</ComboBoxItem><ComboBoxItem>自定义</ComboBoxItem></ComboBox>
+<Grid Grid.Column="1"><TextBox Name="prompt"/><TextBlock IsHitTestVisible="False" Foreground="#9498AA" Name="placeholder" Margin="12,0" VerticalAlignment="Center" Text="补充要求，例如「语气轻松，保留专业术语」"/></Grid>
+<CheckBox Grid.Column="2" Name="timing" Margin="10,0,0,0" VerticalAlignment="Center" VerticalContentAlignment="Center" Content="保留字幕时间轴" ToolTip="导入 SRT 或 VTT 后可逐条改写"/></Grid>
+<Grid Grid.Row="3"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<Border Background="White" CornerRadius="16" Padding="18" BorderBrush="#E6E7F4" BorderThickness="1"><DockPanel><DockPanel DockPanel.Dock="Top" Margin="0,0,0,12"><TextBlock Name="count" DockPanel.Dock="Right" Foreground="#727995"/><TextBlock Text="原稿" FontWeight="Bold" FontSize="16"/></DockPanel>
+<Grid><TextBox Name="original" Background="White" BorderThickness="0" Padding="0" VerticalContentAlignment="Top" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" TextBlock.LineHeight="25"/><TextBlock Name="ohint" IsHitTestVisible="False" Text="在此粘贴文本，或导入 TXT、SRT、VTT 文件" Foreground="#9096AD"/></Grid></DockPanel></Border>
+<Border Grid.Column="2" Background="White" CornerRadius="16" Padding="18" BorderBrush="#E6E7F4" BorderThickness="1"><DockPanel><DockPanel DockPanel.Dock="Top" Margin="0,0,0,12"><TextBlock Name="rcount" DockPanel.Dock="Right" Foreground="#727995"/><TextBlock Text="改写结果" FontWeight="Bold" FontSize="16"/></DockPanel>
+<Grid><TextBox Name="result" Background="White" BorderThickness="0" Padding="0" VerticalContentAlignment="Top" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" TextBlock.LineHeight="25"/><TextBlock Name="rhint" IsHitTestVisible="False" Text="生成后可继续编辑、复制或另存" Foreground="#9096AD"/></Grid></DockPanel></Border>
+</Grid>
+<DockPanel Grid.Row="4" VerticalAlignment="Center"><Button Name="go" DockPanel.Dock="Right" Content="✦  开始改写" Background="#624EE6" Foreground="White" FontWeight="Bold" Padding="24,12"/><Button Name="save" DockPanel.Dock="Right" Margin="0,0,12,0" Content="另存为"/><Button Name="copy" DockPanel.Dock="Right" Margin="0,0,12,0" Content="复制"/><TextBlock Name="note" TextWrapping="Wrap" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="#595D81" Text="原文件会保留。"/></DockPanel>
+</Grid></Grid></Viewbox></Window>
+

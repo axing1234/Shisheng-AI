@@ -1,0 +1,32 @@
+﻿拾声 AI  ·  字幕工作台  |  Windows x64  ·  .NET Framework 4.8
+
+完整解压后打开「拾声AI.exe」，保留 bin 和 exe.config。本地识别无需联网或安装 Python。
+
+01   视频识别
+粘贴一个有权下载的公开视频链接，或选择、拖入本地视频和音频，支持本地多选。默认只识别字幕，不另存音频。也可同时保存 MP3 / WAV，或选择仅提取音频。
+默认输出位置为本地源文件所在目录，链接任务使用“文档\拾声”。开始前可点“更改”。如遇登录、地区、直播或网站限制，可导入本地文件。
+每个文件按第一条音轨识别。字幕来自语音，不提取硬字幕或内嵌字幕。识别期间每小时需约 230 MB 临时音频空间，下载媒体另计。
+
+02   字幕校对
+识别后自动进入校对页。右上角选择本次运行中识别的文件，点击时间或正文编辑。时间格式为 00:00:03.250，结束晚于开始，前后不能重叠。校对后勾选格式并点击“导出字幕”，同名文件自动编号。SRT、VTT 保留时间轴，TXT 只有正文。
+默认不自动写出字幕。工作区仅在本次运行中保留，请在退出前导出。开启自动导出后，第一次保存的是未校对的识别结果，修改后请再次导出。
+
+03   AI 二改
+从“字幕校对”页点击 AI 二改可带入已修改的字幕和时间码。也可以直接使用顶部 AI 二改页面，点新建文稿后粘贴文字，或导入 UTF-8 的 TXT、SRT、VTT。切换页面会保留编辑内容。
+选 DeepSeek 或 OpenAI 兼容服务，填写接口地址、模型名、密钥。支持以 /v1 结尾的基础地址和完整的 /chat/completions 地址。密钥仅在本次运行中使用，修改地址或服务会清空密钥。使用 Ollama 请先启动本机服务并填写本机已有的模型名。未内置生成式模型。
+点击开始改写才会向选择的接口提交文稿和要求，云端可能收费。长稿分段处理，注意核对事实、数字和上下文。字幕默认保留时间轴，需保持行数及顺序。总结或重组段落建议取消保留时间轴。输出结果可编辑、复制或另存。时间码可保留，字幕样式和注释可能不保留。
+
+04   设置
+默认自动判断每个文件的主要语言，在普通话和英语中选择。中文默认输出简体，可固定为简体中文、繁体中文或英语。混合语言、短音频或较强背景音可能误判。
+默认先校对再导出，可启用自动导出并多选格式。默认处理后清理在线下载的临时媒体。关闭清理后，下载的媒体会保留到输出目录。仅含音频的链接可能只保留音频。此开关不删除本地源文件、已导出的字幕或音频。
+修改后点击“保存设置”，保存在 %LOCALAPPDATA%\ShishengAI\options.json。
+组件与来源
+主程序源码 Studio.cs、Editor.cs、Review.cs、Main.xaml、bin/run.cjs，build.ps1 用于重新编译界面。
+TinyASR 与 TinyLID https://github.com/dkaraush/tinyasr
+Silero VAD https://github.com/snakers4/silero-vad
+Node.js https://github.com/nodejs/node/tree/v24.18.0
+FFmpeg 来自 https://pypi.org/project/imageio-ffmpeg/0.8.2/ ，源码 https://ffmpeg.org/download.html
+yt-dlp https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12
+组件许可见 bin 目录。yt-dlp Windows 打包版包含 GPL 组件，另见 GPL-3.txt。
+接口配置参考 https://api-docs.deepseek.com/zh-cn/quick_start/your_first_api_call/
+
