@@ -1,0 +1,9 @@
+*.exe
+*.gz
+*.zip
+*.part
+.env*
+node_modules/
+dist/
+__pycache__/
+.DS_Store

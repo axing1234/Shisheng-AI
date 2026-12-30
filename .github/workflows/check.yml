@@ -1,0 +1,18 @@
+name: Verify runtimes
+on:
+  push:
+    paths: ['.github/workflows/check.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          uname -m
+          node -v
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/zh.tzf.gz -o /tmp/zh.gz
+          gzip -t /tmp/zh.gz
+          curl -fsSL --retry 2 https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp_macos -o /tmp/yt
+          shasum -a 256 /tmp/yt
