@@ -4,3 +4,4 @@
 *.png binary
 mac/launch text eol=lf
 *.cmd text eol=crlf
+android/native.sh text eol=lf
