@@ -2,7 +2,7 @@
 
 用 TinyASR 在本地把音视频转成可校对的字幕。支持批量文件、公开视频链接、时间码编辑、文稿改写和按需下载语言模型。
 
-**[下载 Windows 和 macOS 版本](https://github.com/axing1234/Shisheng-AI/releases/latest)** · [使用教程](docs/GUIDE.md) · [开发者网站](https://a-xing.top)
+**[下载 Windows 和 macOS 版本](https://github.com/axing1234/Shisheng-AI/releases/latest)** · [HTML 图文教程（下载后打开）](https://github.com/axing1234/Shisheng-AI/releases/download/v1.0.0/Shisheng-AI-1.0.0-Guide.html) · [在线阅读](docs/GUIDE.md) · [开发者网站](https://a-xing.top)
 
 ![Windows 视频识别工作台](docs/home.png)
 
