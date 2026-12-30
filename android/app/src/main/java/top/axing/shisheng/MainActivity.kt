@@ -58,10 +58,10 @@ class MainActivity:ComponentActivity(){
  val choose=registerForActivityResult(OpenDocument()){it?.let{u->begin(u)}}
  val ask=registerForActivityResult(RequestPermission()){if(it)record() else State.message="需要麦克风权限才能录音"}
  val notify=registerForActivityResult(RequestPermission()){}
- val save=registerForActivityResult(CreateDocument("*/*")){u->if(u!=null){
+ val save=registerForActivityResult(CreateDocument("application/octet-stream")){u->if(u!=null){
  val text=payload;val wav=if(savingAudio)State.audio else null
  task("正在导出"){
- contentResolver.openOutputStream(u,"wt")!!.use{o->if(wav!=null)wav.inputStream().use{it.copyTo(o)}else o.write(requireNotNull(text).toByteArray())}
+ contentResolver.openOutputStream(u,"w")!!.use{o->if(wav!=null)wav.inputStream().use{it.copyTo(o)}else o.write(requireNotNull(text).toByteArray())}
  "已保存到所选位置"
  }
  }}
@@ -274,3 +274,4 @@ class MainActivity:ComponentActivity(){
  }
  }
 }
+

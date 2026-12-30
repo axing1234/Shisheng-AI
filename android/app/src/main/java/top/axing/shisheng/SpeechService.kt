@@ -122,7 +122,7 @@ class Engine(val progress:(Int)->Boolean){
 }
 class SpeechService:Service(){
  @Volatile var stopped=false
- @Volatile var proc:Process?=null
+ @Volatile var proc:java.lang.Process?=null
  lateinit var nm:NotificationManager
  var last=""
  override fun onBind(intent:Intent?)=null
@@ -141,7 +141,7 @@ class SpeechService:Service(){
  thread{
  val work=File(cacheDir,"task-"+System.nanoTime())
  try{work.mkdirs();process(intent,work)}catch(e:Throwable){State.message=if(stopped)"已取消" else (e.message?:e.javaClass.simpleName).take(140)}
- finally{proc=null;work.deleteRecursively();if(lock.isHeld)lock.release();stopForeground(STOP_FOREGROUND_REMOVE);State.running=false;stopSelf()}
+ finally{if(intent.getBooleanExtra("mic",false))File(cacheDir,"mic.m4a").delete();proc=null;work.deleteRecursively();if(lock.isHeld)lock.release();stopForeground(STOP_FOREGROUND_REMOVE);State.running=false;stopSelf()}
  }
  return START_NOT_STICKY
  }
@@ -159,7 +159,7 @@ class SpeechService:Service(){
  val lang=i.getStringExtra("lang")?:"auto"
  val src=File(work,"media")
  report("准备音视频组件")
- FFmpeg.init(this)
+ YoutubeDL.init(this);FFmpeg.init(this)
  val url=i.getStringExtra("url").orEmpty()
  if(url.isNotBlank()){
  require(url.startsWith("https://")||url.startsWith("http://"))
@@ -187,9 +187,10 @@ class SpeechService:Service(){
  val actual=if(lang=="auto"){if(engine.english(unpack("tinylid.bin.gz"),pcm.path))"en" else "zh-Hans"}else lang
  checkStop();engine.decode(unpack(pack(actual)),unpack("silero_vad.onnx.gz"),pcm.path,actual);checkStop();engine.flush()
  check(engine.lines.isNotEmpty()){"没有识别到语音，仍可导出音频"}
- val lines=engine.lines.toList();State.rows=lines
+ val lines=engine.lines.mapIndexed{idx,c-> val next=engine.lines.getOrNull(idx+1); if(next!=null&&next.start<c.end)c.copy(end=next.start) else c }.filter{it.end>it.start};State.rows=lines
  val f=File(filesDir,"history/"+System.currentTimeMillis()+".srt");f.parentFile!!.mkdirs()
  f.writeText(render(lines,"srt"));State.recent=history()
  State.message="已识别 "+lines.size+" 条 · "+languages[actual];State.tab=1
  }
 }
+
