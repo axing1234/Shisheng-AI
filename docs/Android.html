@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>拾声 AI 安卓版 · 使用教程</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:860px;padding:24px;background:#f5f5fc;color:#232641;font:16px/1.86 system-ui,sans-serif;overflow-wrap:anywhere}header,section{padding:24px;border-radius:22px;background:white;margin:16px 0}header{background:linear-gradient(125deg,#e7e2ff,#e7efff)}b,a{color:#5642ca}a{display:inline-block;padding:5px 8px;text-decoration:none}a:hover{text-decoration:underline}h1,h2{line-height:1.4;margin:10px 0}h2{font-size:21px}small{color:#615f83}nav{display:flex;flex-wrap:wrap;justify-content:space-between}li+li{margin-top:10px}ol{padding-left:22px}p{margin:10px 0}.btn{border-radius:12px;background:#604de4;color:white;padding:9px 17px}details{margin:14px 0}summary{font-weight:bold;cursor:pointer}aside{border-left:4px solid #7661de;padding:8px 15px;background:#f7f6ff}@media(max-width:550px){body{padding:12px}section,header{padding:17px}h1{font-size:26px}nav a{font-size:14px;padding:4px}}@media print{section{break-inside:avoid}nav,.btn{display:none}}
+</style>
+<header><small>拾声 AI　/　Android　1.0.0</small><h1>从手机视频到可编辑字幕</h1><p>适用于 Android 8.0 及以上的 64 位 ARM 手机。普通话和英语模型已内置。无需注册即可进行本地语音识别。</p><a class="btn" href="https://github.com/axing1234/Shisheng-AI/releases/tag/android-v1.0.0">获取 Android 安装包 ↗</a></header>
+<nav><a href="#install">安装</a><a href="#home">首页</a><a href="#edit">字幕校对</a><a href="#ai">AI 二改</a><a href="#settings">设置</a><a href="#faq">常见问题</a></nav>
+<section id="install"><h2>01　安装与权限</h2><ol><li>打开上方发布页，在附件中选择以 .apk 结尾的文件，下载后打开并按系统提示安装。请核实来源及校验值。首次外部安装可能需要允许当前下载工具安装应用。</li><li>第一次识别时，Android 13 及以上会询问通知权限。允许后，可以在通知栏查看后台识别进度。</li><li>只在使用「麦克风录音」时需要录音权限。选择本地视频使用系统文件选择器。</li></ol><aside>首次使用建议先试一段约 10 秒、只有一人清晰说话的视频。应用要解压模型并暂存音频，长视频请预留足够空间。</aside></section>
+<section id="home"><h2>02　首页 · 选择来源</h2>
+<p><b>本地视频或音频</b>　点击「选择视频或音频」，选择一个文件，应用随即开始识别第一条音轨。</p>
+<p><b>从其他应用分享</b>　在相册或文件管理器中分享视频或音频到「拾声 AI」，回到首页点击「识别分享的文件」。分享包含链接的文字时，先核对地址再识别。</p>
+<p><b>视频链接</b>　粘贴有权处理的公开视频页面或直链，点击「开始识别」。仅在主动点击粘贴时读取剪贴板。下载依赖网站支持，临时媒体处理后清理。</p>
+<p><b>现场录音</b>　点击「麦克风录音」，保持应用在前台，结束后点「结束录音并识别」。录音期间切换到其他应用会中断录音。</p>
+<p>识别开始后可以切到其他应用。在首页点「取消」停止任务。完成后自动进入校对页。初稿保存在手机的应用私有目录中，按时间列在首页。可单独删除历史初稿。</p></section>
+<section id="edit"><h2>03　字幕校对 · 修改和导出</h2>
+<ol><li>点字幕正文修改文字，点开始或结束时间调整位置。时间采用 <b>00:00:02,500</b> 这样的格式，表示 2.5 秒。结束时间要晚于开始时间，相邻字幕不能重叠。</li><li>选 SRT 用于剪辑，选 VTT 用于网页字幕，选 TXT 只保存文字。在系统文件选择器里确认名称与目录。</li><li>需要音频时，点「导出最近一次提取的 WAV 音频」。音频为单声道 16 kHz。此按钮对应最近一次提取的音轨，打开较早记录不会恢复旧音频。</li></ol>
+<aside>历史记录保存的是识别初稿。修改后请导出，避免切换文件、退出或卸载时丢失修改。</aside></section>
+<section id="ai"><h2>04　AI 二改 · 生成新文稿</h2><p>从字幕校对页点「AI 二改」带入当前字幕。也可独立进入二改，直接粘贴文稿或导入 UTF-8 的 SRT、VTT、TXT 文件。</p>
+<p>选择 DeepSeek、OpenAI 兼容接口或手机本机 Ollama，核对接口、模型名并填写自己的密钥。127.0.0.1 表示手机本身。应用不附带生成式模型，切换页面后可能需要重新填写接口信息。</p>
+<p>例如可输入「删掉重复口头语，保留人物名称、专业术语和数字」。逐行润色请保持时间轴，重组段落时请取消勾选。点「开始改写」，核对结果后复制或导出。</p>
+<aside>云端改写会向指定服务发送原稿和要求，可能产生费用。密钥不会写入配置文件。敏感文稿请使用受信任的服务。</aside></section>
+<section id="settings"><h2>05　设置 · 语言与更新</h2>
+<p>自动模式在普通话和英语间选择。中文默认输出简体，也可指定繁体。粤语、日语、韩语等请选中后点击「下载并使用模型」。下载校验通过后记住选择。俄语和乌克兰语使用内置模型包。</p>
+<p>默认启动检查安卓更新，也可关闭或手动检查。提示新版本时选择前往 GitHub 下载。请保留原应用，使用同一签名、版本更高的安装包覆盖安装。</p></section>
+<section id="faq"><h2>常见问题</h2>
+<details><summary>提示应用无法安装怎么办？</summary>请先确认手机支持 arm64-v8a 和 Android 8.0 或更新版本，且存储空间足够。若已有其他签名版本，先导出历史资料再处理冲突。</details>
+<details><summary>链接或后台识别中断怎么办？</summary>受限、需登录、加密或直播页面可能不支持。可导入本地文件。部分系统会限制后台执行，长任务建议保持前台。</details>
+<details><summary>没有字幕或时间码不合适怎么办？</summary>检查第一条音轨是否有人声，再手动指定语言。软件根据声音生成字幕，不读取画面文字。导出前逐行校对时间和文字。</details>
+</section>
+<footer><a href="https://github.com/axing1234/Shisheng-AI">GitHub 项目</a> · <a href="https://a-xing.top">开发者阿幸</a> · <a href="#">回到顶部</a></footer></html>

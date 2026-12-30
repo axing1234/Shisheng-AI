@@ -4,6 +4,10 @@
 
 **[下载 Windows 和 macOS 版本](https://github.com/axing1234/Shisheng-AI/releases/latest)** · [HTML 图文教程（下载后打开）](https://github.com/axing1234/Shisheng-AI/releases/download/v1.0.0/Shisheng-AI-1.0.0-Guide.html) · [在线阅读](docs/GUIDE.md) · [开发者网站](https://a-xing.top)
 
+**[下载 Android 版](https://github.com/axing1234/Shisheng-AI/releases/tag/android-v1.0.0)** · [安卓 HTML 教程](https://github.com/axing1234/Shisheng-AI/releases/download/android-v1.0.0/Shisheng-Android-Guide.html) · [源码和编译说明](android/README.md)
+
+安卓版适用于 Android 8.0 及以上、搭载 64 位 ARM 系统的手机。支持从相册分享、录音识别、字幕校对和 AI 二改。首版尚未经过真机验证。
+
 ![Windows 视频识别工作台](docs/home.png)
 
 ## 从视频到可用字幕
