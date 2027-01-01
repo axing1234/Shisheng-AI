@@ -1,0 +1,22 @@
+name: Mac DMG
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [mac/build.sh, mac/main.m, mac/smoke.py, .github/workflows/mac.yml]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash mac/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-universal
+          path: |
+            dist/*.dmg
+            dist/macOS-SHA256.txt
+          compression-level: 0

@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process');
 let [src,out,lang,format,types,keep]=process.argv.slice(2);
-const bin=name=>path.join(__dirname,process.platform==='win32'?name:name.replace(/\.exe$/,''));
+const bin=name=>path.join(process.platform==='darwin'&&name.endsWith('.exe')&&process.env.SHISHENG_BIN||__dirname,process.platform==='win32'?name:name.replace(/\.exe$/,''));
 let child,canceled=false;
 const remote=/^https?:\/\//i.test(src);
 let input=src,title=path.parse(src).name;
