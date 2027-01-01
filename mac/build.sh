@@ -57,7 +57,7 @@ chmod 755 "$bin/yt-dlp"
 codesign --verify "$bin/yt-dlp" || codesign -f -s - "$bin/yt-dlp"
 for file in "$bin"/*; do
  file "$file"
- lipo -verify_arch arm64 x86_64 "$file"
+ lipo "$file" -verify_arch arm64 x86_64
 done
 "$bin/ffmpeg" -version
 "$bin/yt-dlp" --version
