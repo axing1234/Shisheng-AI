@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
@@ -20,3 +20,4 @@ jobs:
             dist/*.dmg
             dist/macOS-SHA256.txt
           compression-level: 0
+
