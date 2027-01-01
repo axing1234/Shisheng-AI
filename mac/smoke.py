@@ -19,6 +19,7 @@ with tempfile.TemporaryDirectory() as t:
  audio=Path(t)/'sample.wav'
  subprocess.run(['say','-o',t+'/voice.aiff','Welcome to the new application. Thank you for joining us today.'],check=True)
  subprocess.run([bin/'ffmpeg','-loglevel','error','-i',t+'/voice.aiff',audio],check=True)
- r=subprocess.run([bin/'node',bin.parent/'Resources/run.cjs',audio,t,'en','none','review','clean'],env=dict(env,TINY_DESKTOP='1'),stdout=subprocess.PIPE,text=True,timeout=90)
+ r=subprocess.run([bin/'node',bin.parent/'Resources/run.cjs',audio,t,'en','none','review','clean'],env=env,stdout=subprocess.PIPE,text=True,timeout=90)
  print(r.stdout[-500:])
  assert r.returncode==0 and 'CUE ' in r.stdout
+

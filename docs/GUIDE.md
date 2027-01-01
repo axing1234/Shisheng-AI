@@ -4,7 +4,7 @@
 
 Windows 10/11 x64 用户下载 Windows 完整 ZIP，全部解压到有写入权限的文件夹，双击「拾声AI.exe」。请保留 bin 和 exe.config。若使用在线安装包，先运行包内安装程序，等依赖下载完成。
 
-Mac 用户解压 macOS ZIP，把「拾声 AI.app」移到应用程序。首次启动需要联网下载运行环境和模型，之后会用默认浏览器打开仅监听本机的工作台。未签名、未公证，系统可能阻止启动。请先验证下载来源。在线依赖准备失败时，可查看 ~/Library/Application Support/ShishengAI/install.log。关闭网页前请保存，点击「退出」停止本地服务。
+[下载 macOS 安装包](https://github.com/axing1234/Shisheng-AI/releases/download/mac-v1.0.1/Shisheng-AI-1.0.1-macOS-Universal.dmg)。双击打开 DMG，把「拾声 AI.app」拖入「应用程序」，再从「应用程序」双击启动。已内置运行环境和常用模型，默认浏览器会打开仅在本机运行的工作台。此版本使用临时签名，未经 Apple Developer ID 签名和公证，系统可能阻止首次打开。请先核对来源和文件校验值。
 
 在视频识别页选一个有清晰人声的短视频，或粘贴一个可公开访问的视频链接。默认自动识别每个文件的主要语言，支持普通话和英语。选「开始识别」，等待进入字幕校对。默认不保存额外音频。要保存声音，请选 MP3 或 WAV。只要声音时选「仅提取音频」。
 
@@ -49,6 +49,6 @@ Windows 本地文件默认同源目录，在线任务默认「文档/拾声」�
 
 - Windows 完整版包含运行组件。在线小包需解压到可写目录，运行「安装.cmd」，下载 Node、FFmpeg、yt-dlp 和四个模型文件。如果本机策略禁止运行 PowerShell 脚本，请使用完整包。
 - 从源码构建 Windows 版时，在 Windows PowerShell 里运行 .\build.ps1，然后运行 .\install.ps1 准备依赖。也可从同版完整包复制 bin 中的 exe 和 gz 文件。用 python package.py win 打包完整便携版，python package.py lite 打包在线版。
-- 在源码根目录用 python3 package.py mac 生成 macOS 启动包。需要 macOS 13.5 或更高版本。引导脚本使用系统 curl、tar 和 shasum，按 CPU 架构下载 Node.js 24.18.0、FFmpeg 及 yt-dlp，并校验文件。TinyASR 依赖按 bin/catalog.json 锁定版本。运行服务仅绑定 127.0.0.1，使用随机地址和来源检查。未做 Apple 开发者签名或公证。
+- 在 macOS 上安装 Xcode 命令行工具和 Python 3，在仓库根目录执行 bash mac/build.sh 生成通用 DMG。构建时会联网下载并校验组件。
 - 执行 node test.cjs 运行模型目录和更新规则测试。后续正式版使用 v主版本.次版本.修订号 标签发布，资产名称包含 Windows 或 macOS，版本常量位于 bin/service.cjs，发布前同步更新界面和打包脚本的版本号。
 - Mac 依赖来源为 [Node.js](https://nodejs.org/dist/v24.18.0/)、[FFmpeg 安装包](https://github.com/kribblo/node-ffmpeg-installer)、[yt-dlp](https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12)。仅在使用对应平台时下载。
